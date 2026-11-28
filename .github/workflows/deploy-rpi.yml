@@ -59,3 +59,13 @@ jobs:
           echo "MY_HOME_CLOCK_TUNNEL_TOKEN=${{ secrets.MY_HOME_CLOCK_TUNNEL_TOKEN }}" >> .env
           echo ".env file created with 2 lines."
           docker compose up -d --remove-orphans
+
+      # nginx reads its config only at start or reload, and `up -d` leaves the
+      # container running when only nginx.conf changed. Test first: a broken
+      # config fails the deploy and nginx keeps serving the last good one.
+      # -c is required on both: without it nginx tests and signals using the
+      # image's default /etc/nginx/nginx.conf, not the mounted one.
+      - name: Reload nginx config
+        run: |
+          docker exec nginx-web nginx -t -c /etc/nginx/custom/nginx.conf
+          docker exec nginx-web nginx -s reload -c /etc/nginx/custom/nginx.conf

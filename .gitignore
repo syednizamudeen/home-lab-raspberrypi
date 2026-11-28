@@ -9,5 +9,19 @@
 # (media/, image/, .cache/) silently fell through.
 homeassistant/config/*
 !homeassistant/config/configuration.yaml
+# Hand-authored config (not UI-managed), so it is versioned and deployed. Must
+# stay mirrored by an --include in the workflow's rsync rules.
+!homeassistant/config/packages/
 
 setup-*.txt
+# AI coding-agent workspaces: skill definitions, scratch state, generated plans.
+# Local tooling, not project source.
+.claude/
+.superpowers/
+.qodo/
+.impeccable/
+.github/skills/
+.github/hooks/
+# Editor settings: per-machine, not project source. CLAUDE.md is deliberately
+# NOT ignored — it documents the repo for coding agents and is committed.
+.vscode/
