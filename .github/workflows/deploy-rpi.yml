@@ -56,9 +56,6 @@ jobs:
           PROJECT_PATH="/home/pi/home-lab"
           cd $PROJECT_PATH
           echo "TZ=${{ secrets.TZ }}" > .env
-          echo "INFANINA_TUNNEL_TOKEN=${{ secrets.INFANINA_TUNNEL_TOKEN }}" >> .env
           echo "MY_HOME_CLOCK_TUNNEL_TOKEN=${{ secrets.MY_HOME_CLOCK_TUNNEL_TOKEN }}" >> .env
-          echo "INFANINA_CONTACT_ENDPOINT=${{ secrets.INFANINA_CONTACT_ENDPOINT }}" >> .env
-          echo ".env file created with 4 lines."
-          docker compose build --no-cache infanina-app
+          echo ".env file created with 2 lines."
           docker compose up -d --remove-orphans

@@ -16,23 +16,6 @@ services:
     environment:
       - TZ=${TZ}
 
-  infanina-app:
-    build:
-      context: ./web/infanina
-      dockerfile: Dockerfile
-    container_name: infanina-app
-    restart: unless-stopped
-    environment:
-      - NODE_ENV=production
-      - TZ=${TZ}
-      # Where the contact form posts. If this is empty the form refuses to
-      # accept submissions rather than silently dropping them.
-      - INFANINA_CONTACT_ENDPOINT=${INFANINA_CONTACT_ENDPOINT}
-    ports:
-      - "3002:3000"
-    networks:
-      - tunnel_net
-
   web:
     image: nginx:stable-alpine
     container_name: nginx-web
@@ -77,18 +60,6 @@ services:
         - TZ=${TZ}
       networks:
         - tunnel_net
-
-  cloudflared-infanina:
-    image: cloudflare/cloudflared:latest
-    container_name: cloudflared-infanina
-    restart: unless-stopped
-    command: tunnel run
-    environment:
-      - TUNNEL_TOKEN=${INFANINA_TUNNEL_TOKEN}
-    depends_on:
-      - infanina-app
-    networks:
-      - tunnel_net
 
   cloudflared-my-home-clock:
     image: cloudflare/cloudflared:latest
