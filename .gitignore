@@ -19,7 +19,6 @@ setup-*.txt
 .claude/
 .superpowers/
 .qodo/
-.impeccable/
 .github/skills/
 .github/hooks/
 # Editor settings: per-machine, not project source. CLAUDE.md is deliberately
