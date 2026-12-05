@@ -143,10 +143,13 @@ docker exec -it node-red vi /data/settings.js
 docker restart node-red
 ```
 
-**Tailscale**: open the login URL it prints, then in the Tailscale admin
-console approve the `192.168.28.0/24` subnet route for the `home-lab` machine.
+**Tailscale**: logs in with the `TS_AUTHKEY` repository secret, an auth key
+from the Tailscale admin console (Settings → Keys). The key is only used while
+the node is logged out; after that the login lives in the `tailscale_state`
+volume, so the key can expire. Once `home-lab` appears in the Machines list,
+approve its `192.168.28.0/24` subnet route and turn off key expiry for it.
 ```
-docker logs tailscale 2>&1 | grep -i login.tailscale.com
+docker exec tailscale tailscale status
 ```
 
 **Uptime Kuma**: forgot the login? Reset it (interactive):

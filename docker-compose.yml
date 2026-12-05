@@ -121,8 +121,10 @@ services:
   # Private remote access over the tailnet, not the public internet. Acts as a
   # subnet router for the home LAN, so tailnet devices reach HA, Pi-hole etc.
   # at their 192.168.28.x addresses. Host networking is required for that.
-  # First login: no auth key is configured, so open the login URL printed by
-  # `docker logs tailscale`, then approve the route in the Tailscale admin.
+  # First login uses TS_AUTHKEY (GitHub secret, written to .env by the deploy).
+  # TS_AUTH_ONCE: the key is used only while the node is logged out, so an
+  # expired key doesn't break later restarts; the login lives in the volume.
+  # Approve the subnet route once in the Tailscale admin console.
   tailscale:
     image: tailscale/tailscale:v1.106.4
     container_name: tailscale
@@ -134,6 +136,8 @@ services:
     devices:
       - /dev/net/tun:/dev/net/tun
     environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_AUTH_ONCE=true
       - TS_HOSTNAME=home-lab
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_USERSPACE=false

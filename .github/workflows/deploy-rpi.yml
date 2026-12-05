@@ -59,7 +59,8 @@ jobs:
           cd $PROJECT_PATH
           echo "TZ=${{ secrets.TZ }}" > .env
           echo "MY_HOME_CLOCK_TUNNEL_TOKEN=${{ secrets.MY_HOME_CLOCK_TUNNEL_TOKEN }}" >> .env
-          echo ".env file created with 2 lines."
+          echo "TS_AUTHKEY=${{ secrets.TS_AUTHKEY }}" >> .env
+          echo ".env file created with 3 lines."
           docker compose up -d --remove-orphans
 
       # nginx reads its config only at start or reload, and `up -d` leaves the
