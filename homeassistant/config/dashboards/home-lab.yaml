@@ -86,6 +86,48 @@ views:
                 name: n8n
               - entity: sensor.living_room_home_clock_response_time
                 name: Home Clock
+          - type: glance
+            title: Uptime, 24 hours
+            columns: 5
+            entities:
+              - entity: sensor.home_assistant_uptime_1_day
+                name: HA
+              - entity: sensor.pi_hole_uptime_1_day
+                name: Pi-hole
+              - entity: sensor.node_red_uptime_1_day
+                name: Node-RED
+              - entity: sensor.n8n_uptime_1_day
+                name: n8n
+              - entity: sensor.home_clock_uptime_1_day
+                name: Clock
+          - type: glance
+            title: Uptime, 30 days
+            columns: 5
+            entities:
+              - entity: sensor.home_assistant_uptime_30_days
+                name: HA
+              - entity: sensor.pi_hole_uptime_30_days
+                name: Pi-hole
+              - entity: sensor.node_red_uptime_30_days
+                name: Node-RED
+              - entity: sensor.n8n_uptime_30_days
+                name: n8n
+              - entity: sensor.home_clock_uptime_30_days
+                name: Clock
+          - type: glance
+            title: Uptime, 365 days
+            columns: 5
+            entities:
+              - entity: sensor.home_assistant_uptime_365_days
+                name: HA
+              - entity: sensor.pi_hole_uptime_365_days
+                name: Pi-hole
+              - entity: sensor.node_red_uptime_365_days
+                name: Node-RED
+              - entity: sensor.n8n_uptime_365_days
+                name: n8n
+              - entity: sensor.home_clock_uptime_365_days
+                name: Clock
 
       - type: grid
         cards:
