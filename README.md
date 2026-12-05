@@ -170,9 +170,3 @@ docker exec -it uptime-kuma npm run reset-password
 - [x] Tailscale
 ### Todo
 - [ ] Blue/Green Deployment
-- [ ] SEO
-- [ ] Analytics
-- [ ] OG Implementation
-- [ ] Social Media Handle
-- [ ] Hardening
-- [ ] CSP Check
