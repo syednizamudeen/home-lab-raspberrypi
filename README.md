@@ -133,13 +133,15 @@ named volumes, so deploys never undo them.
 docker exec -it pihole pihole setpassword
 ```
 
-**Node-RED**: it has no login by default, and anyone who can open it can run
-code on the Pi. Generate a password hash, then uncomment `adminAuth` in
-`/data/settings.js` (inside the `node_red_data` volume), paste the hash and
-restart:
+**Node-RED**: login is user `admin`. `adminAuth` in `/data/settings.js`
+(inside the `node_red_data` volume, not in git) reads the bcrypt hash from
+`/data/.admin-password-hash`; without that file Node-RED will not start. To
+change the password, rewrite the file and restart. No prompt is shown (it goes
+into the file), so type the password and press Enter. Then keep only the hash
+line:
 ```
-docker exec -it node-red node-red admin hash-pw
-docker exec -it node-red vi /data/settings.js
+docker exec -it node-red sh -c "node-red admin hash-pw > /data/.admin-password-hash"
+docker exec node-red sh -c 'grep -oE "[$]2[aby][$][^ ]+" /data/.admin-password-hash > /tmp/h && cat /tmp/h > /data/.admin-password-hash && rm /tmp/h'
 docker restart node-red
 ```
 
