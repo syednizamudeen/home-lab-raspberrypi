@@ -12,6 +12,7 @@ homeassistant/config/*
 # Hand-authored config (not UI-managed), so it is versioned and deployed. Must
 # stay mirrored by an --include in the workflow's rsync rules.
 !homeassistant/config/packages/
+!homeassistant/config/dashboards/
 
 setup-*.txt
 # AI coding-agent workspaces: skill definitions, scratch state, generated plans.

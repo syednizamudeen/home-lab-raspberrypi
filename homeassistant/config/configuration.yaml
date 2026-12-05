@@ -32,6 +32,18 @@ http:
 frontend:
   themes: !include_dir_merge_named themes
 
+# The default dashboard stays UI-managed. "Home Lab" is a YAML dashboard kept
+# in dashboards/, which is versioned and allowlisted in the deploy rsync like
+# packages/. Adding a dashboard here needs a restart; editing its file doesn't.
+lovelace:
+  dashboards:
+    home-lab:
+      mode: yaml
+      filename: dashboards/home-lab.yaml
+      title: Home Lab
+      icon: mdi:server-network
+      show_in_sidebar: true
+
 # UI-managed files. These are edited through the Home Assistant UI and are
 # excluded from deploy-time rsync so a push never overwrites them.
 automation: !include automations.yaml

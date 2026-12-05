@@ -1,0 +1,9 @@
+# Opens a PR when an image pinned in docker-compose.yml has a newer version.
+# PR branches do not deploy (the workflow only runs on push to main); merging
+# the PR does. Review major-version bumps (e.g. n8n 2 -> 3) before merging.
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly

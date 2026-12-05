@@ -44,6 +44,18 @@ load-bearing. It was publicly exposed via Cloudflare in an earlier iteration
 `cloudflared-homeassistant` service or a `trusted_proxies` block without the
 owner asking for it.
 
+Remote access is through Tailscale instead: the `tailscale` container is a
+subnet router for `192.168.28.0/24`, so devices on the owner's private tailnet
+reach LAN services (HA included). That is not public exposure. Pi-hole and
+Node-RED are on the default network, never `tunnel_net`; Node-RED runs code, so
+never route a tunnel to it.
+
+## Image versions
+
+Every image is pinned to an exact tag, and Dependabot opens PRs to bump them.
+Don't go back to `:latest`/`:stable`: `docker compose up -d` never re-pulls a
+tag it already has, which left every service ~10 months stale in 2026.
+
 ## Secrets
 
 `.env` is not committed. The workflow regenerates it on the Pi from GitHub
@@ -55,9 +67,10 @@ repository secret. Home Assistant needs no secrets; its credentials live in
 
 ## Home Assistant config
 
-Two things are versioned: `homeassistant/config/configuration.yaml` and
+Three things are versioned: `homeassistant/config/configuration.yaml`,
 `homeassistant/config/packages/` (hand-authored config, merged via
-`packages: !include_dir_named packages`). Both are allowlisted in the rsync, so
+`packages: !include_dir_named packages`), and `homeassistant/config/dashboards/`
+(YAML-mode dashboards declared under `lovelace: dashboards:`). All are allowlisted in the rsync, so
 `--delete` *does* apply inside `packages/` — removing a file from the repo
 removes it from the Pi, which is the intent. Adding another versioned path means
 editing the negation in `.gitignore` **and** the `--include` rules together;

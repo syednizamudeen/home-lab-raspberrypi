@@ -1,11 +1,15 @@
 name: home-lab
 
+# Every image is pinned to an exact version. `docker compose up -d` only pulls
+# an image it doesn't have, so a moving tag like :latest was pulled once and
+# then never updated. Dependabot (.github/dependabot.yml) opens a PR when a
+# pinned version has a newer release; merging it deploys the upgrade.
 services:
   # LAN-only. host networking is required for local device discovery
   # (mDNS/zeroconf, SSDP, DHCP) and has the useful side effect of keeping this
   # container off tunnel_net, so no cloudflared container can route to it.
   homeassistant:
-    image: ghcr.io/home-assistant/home-assistant:stable
+    image: ghcr.io/home-assistant/home-assistant:2026.12.0
     container_name: homeassistant
     restart: unless-stopped
     privileged: true
@@ -17,7 +21,7 @@ services:
       - TZ=${TZ}
 
   web:
-    image: nginx:stable-alpine
+    image: nginx:1.30.8-alpine
     container_name: nginx-web
     restart: unless-stopped
     # The config is mounted as a directory, not a single file. rsync replaces
@@ -38,7 +42,7 @@ services:
       - tunnel_net
   
   n8n:
-      image: docker.n8n.io/n8nio/n8n:latest
+      image: n8nio/n8n:2.50.7
       container_name: n8n
       restart: unless-stopped
       ports:
@@ -55,7 +59,8 @@ services:
         - tunnel_net
   
   uptime-kuma:
-      image: louislam/uptime-kuma:latest
+      # 2.x: :latest still points at the old 1.x line.
+      image: louislam/uptime-kuma:2.5.13
       container_name: uptime-kuma
       restart: unless-stopped
       ports:
@@ -68,7 +73,7 @@ services:
         - tunnel_net
 
   cloudflared-my-home-clock:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.12.0
     container_name: cloudflared-my-home-clock
     restart: unless-stopped
     command: tunnel run
@@ -79,6 +84,63 @@ services:
     networks:
       - tunnel_net
 
+  # Network-wide DNS ad blocker. LAN-only: it is on the default network, never
+  # tunnel_net. Admin UI on 8081 (8080 is nginx). Settings set through
+  # FTLCONF_* env vars become read-only in the UI, so only the one that bridge
+  # networking requires is set here; upstreams etc. are chosen in the UI.
+  # Password: set once with `docker exec -it pihole pihole setpassword`; it is
+  # stored in the pihole_data volume.
+  pihole:
+    image: pihole/pihole:2026.11.0
+    container_name: pihole
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "8081:80/tcp"
+    environment:
+      - TZ=${TZ}
+      # Queries arrive from the Docker bridge, not a local subnet.
+      - FTLCONF_dns_listeningMode=ALL
+    volumes:
+      - pihole_data:/etc/pihole
+
+  # LAN-only, on the default network. Has no login out of the box: set
+  # adminAuth in /data/settings.js before using it (see README).
+  node-red:
+    image: nodered/node-red:5.0.10
+    container_name: node-red
+    restart: unless-stopped
+    ports:
+      - "1880:1880"
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - node_red_data:/data
+
+  # Private remote access over the tailnet, not the public internet. Acts as a
+  # subnet router for the home LAN, so tailnet devices reach HA, Pi-hole etc.
+  # at their 192.168.28.x addresses. Host networking is required for that.
+  # First login: no auth key is configured, so open the login URL printed by
+  # `docker logs tailscale`, then approve the route in the Tailscale admin.
+  tailscale:
+    image: tailscale/tailscale:v1.106.4
+    container_name: tailscale
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - TS_HOSTNAME=home-lab
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=false
+      - TS_ROUTES=192.168.28.0/24
+    volumes:
+      - tailscale_state:/var/lib/tailscale
+
 networks:
   tunnel_net:
     driver: bridge
@@ -86,3 +148,6 @@ networks:
 volumes:
   uptime-kuma-data:
   n8n_data:
+  pihole_data:
+  node_red_data:
+  tailscale_state:

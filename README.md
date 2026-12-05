@@ -15,7 +15,7 @@ the earlier setup that exposed it publicly.
 | --- | --- |
 | Browser (any device on the LAN) | http://192.168.28.25:8123 |
 | Companion app (iOS / Android) | Add server manually → `http://192.168.28.25:8123` |
-| Away from home | Not available by design. Use a VPN into the LAN (e.g. WireGuard on the router) if you need it. |
+| Away from home | Over Tailscale (see below): `http://192.168.28.25:8123` works once the subnet route is approved. Never exposed publicly. |
 
 The first time it starts, open the URL and complete onboarding to create the
 owner account. That account lives in `homeassistant/config/.storage/`, which is
@@ -39,7 +39,7 @@ this repo.
 
 ### How it's wired
 
-- Image: `ghcr.io/home-assistant/home-assistant:stable`
+- Image: `ghcr.io/home-assistant/home-assistant`, pinned to a version and bumped by Dependabot PRs
 - `network_mode: host` — required for local device discovery (mDNS/zeroconf,
   SSDP, DHCP). It also keeps the container off `tunnel_net`, so the
   `cloudflared` containers have no route to it. That is the main safeguard
@@ -50,7 +50,9 @@ this repo.
 
 ### What is and isn't in git
 
-Only `homeassistant/config/configuration.yaml` is versioned. Everything else HA
+Only `homeassistant/config/configuration.yaml`, `packages/` and `dashboards/`
+are versioned. The "Home Lab" sidebar dashboard is `dashboards/home-lab.yaml`:
+edit it here and push, not in the UI. Everything else HA
 writes — the database, `.storage/` credentials, UI-authored automations, media —
 is gitignored **and** excluded from the deploy rsync.
 
@@ -113,10 +115,44 @@ cd /home/pi/actions-runner && sudo ./svc.sh status
 ### Services Running
 | Service | Port | Reachable from |
 | --- | --- | --- |
-| Home Assistant | 8123 | LAN only |
-| Uptime Kuma | 3001 | LAN only |
-| n8n | 5678 | LAN only |
-| nginx-web (my-home-clock) | 8080 | LAN + Cloudflare tunnel |
+| Home Assistant | 8123 | LAN + Tailscale |
+| Uptime Kuma | 3001 | LAN + Tailscale |
+| n8n | 5678 | LAN + Tailscale |
+| Pi-hole (DNS / admin) | 53 / 8081 | LAN + Tailscale |
+| Node-RED | 1880 | LAN + Tailscale |
+| nginx-web (my-home-clock) | 8080 | LAN + Cloudflare tunnel (homeclock.infanina.com) |
+
+### First-time setup for the newer services
+
+These are one-off steps on the Pi after the first deploy. Their state lives in
+named volumes, so deploys never undo them.
+
+**Pi-hole**: set the admin password, then point the router's DHCP DNS at
+`192.168.28.25`. If the Pi is down, DNS for the whole house is down.
+```
+docker exec -it pihole pihole setpassword
+```
+
+**Node-RED**: it has no login by default, and anyone who can open it can run
+code on the Pi. Generate a password hash, then uncomment `adminAuth` in
+`/data/settings.js` (inside the `node_red_data` volume), paste the hash and
+restart:
+```
+docker exec -it node-red node-red admin hash-pw
+docker exec -it node-red vi /data/settings.js
+docker restart node-red
+```
+
+**Tailscale**: open the login URL it prints, then in the Tailscale admin
+console approve the `192.168.28.0/24` subnet route for the `home-lab` machine.
+```
+docker logs tailscale 2>&1 | grep -i login.tailscale.com
+```
+
+**Uptime Kuma**: forgot the login? Reset it (interactive):
+```
+docker exec -it uptime-kuma npm run reset-password
+```
 
 - [x] Home Assistant (LAN only)
 - [x] Business Page
@@ -124,6 +160,9 @@ cd /home/pi/actions-runner && sudo ./svc.sh status
 - [x] Nginx React
 - [x] Github Workflow
 - [x] N8N
+- [x] Pi-hole
+- [x] Node-RED
+- [x] Tailscale
 ### Todo
 - [ ] Blue/Green Deployment
 - [ ] SEO
