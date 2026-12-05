@@ -29,11 +29,13 @@ services:
     # bind mount stays pinned to the old inode, so the container never saw a
     # deployed change. It goes to /etc/nginx/custom rather than over /etc/nginx
     # so the image's mime.types is still there to include.
+    # No mount on /var/log/nginx: the image links access.log/error.log to
+    # stdout/stderr, so logs are in `docker logs nginx-web`. A ./web/logs bind
+    # mount was deleted by the deploy's rsync --delete, failing the reload step.
     command: ["nginx", "-c", "/etc/nginx/custom/nginx.conf", "-g", "daemon off;"]
     volumes:
       - ./web/nginx:/etc/nginx/custom:ro
       - ./web/my-home-clock/dist:/usr/share/nginx/html:ro
-      - ./web/logs:/var/log/nginx
     ports:
       - "8080:80"
     environment:
@@ -142,6 +144,9 @@ services:
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_USERSPACE=false
       - TS_ROUTES=192.168.28.0/24
+      # The host only has nf_tables (Docker uses iptables-nft); auto-detection
+      # picked legacy iptables, which fails, and with it the subnet-route rules.
+      - TS_DEBUG_FIREWALL_MODE=nftables
     volumes:
       - tailscale_state:/var/lib/tailscale
 
