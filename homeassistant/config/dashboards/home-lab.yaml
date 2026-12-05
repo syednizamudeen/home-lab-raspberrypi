@@ -55,6 +55,65 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: Uptime Kuma
+            icon: mdi:heart-pulse
+          - type: tile
+            entity: sensor.living_room_home_assistant_status
+            name: Home Assistant
+          - type: tile
+            entity: sensor.living_room_pi_hole_status
+            name: Pi-hole
+          - type: tile
+            entity: sensor.living_room_node_red_status
+            name: Node-RED
+          - type: tile
+            entity: sensor.living_room_n8n_status
+            name: n8n
+          - type: tile
+            entity: sensor.living_room_home_clock_status
+            name: Home Clock
+          - type: history-graph
+            title: Response time
+            hours_to_show: 24
+            entities:
+              - entity: sensor.living_room_home_assistant_response_time
+                name: Home Assistant
+              - entity: sensor.living_room_pi_hole_response_time
+                name: Pi-hole
+              - entity: sensor.living_room_node_red_response_time
+                name: Node-RED
+              - entity: sensor.living_room_n8n_response_time
+                name: n8n
+              - entity: sensor.living_room_home_clock_response_time
+                name: Home Clock
+
+      - type: grid
+        cards:
+          - type: heading
+            heading: Pi-hole
+            icon: mdi:pi-hole
+          - type: tile
+            entity: switch.living_room_pi_hole
+            name: Ad blocking
+          - type: tile
+            entity: binary_sensor.living_room_pi_hole_status
+            name: Status
+          - type: tile
+            entity: sensor.living_room_pi_hole_dns_queries
+            name: DNS queries
+          - type: tile
+            entity: sensor.living_room_pi_hole_ads_blocked
+            name: Ads blocked
+          - type: tile
+            entity: sensor.living_room_pi_hole_ads_percentage_blocked
+            name: Blocked
+          - type: tile
+            entity: sensor.living_room_pi_hole_dns_unique_clients
+            name: Clients
+
+      - type: grid
+        cards:
+          - type: heading
             heading: Home
             icon: mdi:home
           - type: weather-forecast
