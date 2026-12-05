@@ -21,7 +21,7 @@ services:
       - TZ=${TZ}
 
   web:
-    image: nginx:1.30.8-alpine
+    image: nginx:1.31.0-alpine
     container_name: nginx-web
     restart: unless-stopped
     # The config is mounted as a directory, not a single file. rsync replaces
