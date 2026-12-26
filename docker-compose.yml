@@ -9,7 +9,7 @@ services:
   # (mDNS/zeroconf, SSDP, DHCP) and has the useful side effect of keeping this
   # container off tunnel_net, so no cloudflared container can route to it.
   homeassistant:
-    image: ghcr.io/home-assistant/home-assistant:2026.12.0
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3
     container_name: homeassistant
     restart: unless-stopped
     privileged: true
