@@ -75,7 +75,7 @@ services:
         - tunnel_net
 
   cloudflared-my-home-clock:
-    image: cloudflare/cloudflared:2026.12.0
+    image: cloudflare/cloudflared:2026.12.2
     container_name: cloudflared-my-home-clock
     restart: unless-stopped
     command: tunnel run
