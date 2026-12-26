@@ -110,7 +110,7 @@ services:
   # LAN-only, on the default network. Has no login out of the box: set
   # adminAuth in /data/settings.js before using it (see README).
   node-red:
-    image: nodered/node-red:5.0.10
+    image: nodered/node-red:5.0.12-24
     container_name: node-red
     restart: unless-stopped
     ports:
